@@ -24,12 +24,9 @@ export function resetStore() {
 
 export function listExpenses(month?: string) {
   if (!month) return expenses
-  // month is "YYYY-MM"
-  const [year, monthNumber] = month.split("-").map(Number)
-  return expenses.filter((e) => {
-    const d = new Date(e.date)
-    return d.getFullYear() === year && d.getMonth() === monthNumber
-  })
+  // Bug 1 fix: getMonth() counts from 0 (January = 0), so comparing it with "01" picked the next month.
+  // Dates are stored as "YYYY-MM-DD" text, so comparing the "YYYY-MM" prefix is simpler and has no time-zone surprises.
+  return expenses.filter((e) => e.date.startsWith(`${month}-`))
 }
 
 export function addExpense(input: Omit<Expense, "id">) {
@@ -39,8 +36,10 @@ export function addExpense(input: Omit<Expense, "id">) {
 }
 
 export function deleteExpense(id: number) {
-  if (!expenses.some((e) => e.id === id)) return false
-  expenses.splice(id, 1)
+  // Bug 3 fix: splice takes an array position, not an id. Find the position of the expense with this id first.
+  const index = expenses.findIndex((e) => e.id === id)
+  if (index === -1) return false
+  expenses.splice(index, 1)
   return true
 }
 
@@ -52,5 +51,8 @@ export function summary(month?: string) {
     total += e.amount
     byCategory[e.category] = (byCategory[e.category] ?? 0) + e.amount
   }
-  return { total, byCategory, count: items.length }
+  // Round to cents: adding decimals like 0.1 + 0.2 gives 0.30000000000000004
+  const round = (n: number) => Math.round(n * 100) / 100
+  for (const key in byCategory) byCategory[key] = round(byCategory[key])
+  return { total: round(total), byCategory, count: items.length }
 }

@@ -12,12 +12,23 @@ app.get("/api/expenses", (req, res) => {
 })
 
 app.post("/api/expenses", (req, res) => {
-  const { description, amount, category, date } = req.body ?? {}
-  if (!description || !amount || !category || !date) {
+  const { description, category, date } = req.body ?? {}
+  // Bug 2 fix: HTML forms send every value as text, so amount arrived as "6" and the summary
+  // did 0 + "6" + "4.5" = "064.5". Convert it to a number here and reject anything that isn't a positive number.
+  const amount = Number(req.body?.amount)
+  if (!description || !category || !date) {
     res.status(400).json({ error: "description, amount, category and date are required" })
     return
   }
-  res.status(201).json(addExpense({ description, amount, category, date }))
+  if (!Number.isFinite(amount) || amount <= 0) {
+    res.status(400).json({ error: "amount must be a positive number" })
+    return
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    res.status(400).json({ error: "date must look like YYYY-MM-DD" })
+    return
+  }
+  res.status(201).json(addExpense({ description: String(description), amount, category: String(category), date }))
 })
 
 app.delete("/api/expenses/:id", (req, res) => {
