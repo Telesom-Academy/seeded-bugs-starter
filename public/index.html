@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kharash: expense tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Kharash</h1>
+    <p class="subtitle">Track what you spend each month.</p>
+
+    <section class="card">
+      <h2>Add an expense</h2>
+      <form id="expense-form">
+        <label>Description <input name="description" required></label>
+        <label>Amount (USD) <input name="amount" type="number" step="0.01" min="0.01" required></label>
+        <label>Category
+          <select name="category">
+            <option value="food">Food</option>
+            <option value="transport">Transport</option>
+            <option value="bills">Bills</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+        <label>Date <input name="date" type="date" required></label>
+        <button type="submit">Add</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <h2>Expenses</h2>
+        <label>Month <input id="month" type="month" value="2027-01"></label>
+      </div>
+      <p id="summary"></p>
+      <ul id="list"></ul>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
